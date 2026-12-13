@@ -1,29 +1,57 @@
-<!doctype html>
-<html>
-  <head>
-    <style>
-      html,
-      body {
-        height: 100%;
-        margin: 0;
-      }
-      #console {
-        width: 100%;
-        height: 100%;
-        margin: 0;
-        padding: 20px;
-        font-size: 12px;
-        overflow: auto;
-        box-sizing: border-box;
-        font-family: 'Lucida Console', 'Courier New', 'Menlo';
-        background-color: #131416;
-        color: #c1c2c5;
-      }
-    </style>
-    <script src="src/main.js" defer></script>
-    <title>wobkot</title>
-  </head>
-  <body>
-    <pre id="console"></pre>
-  </body>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CSSFontFace Exploit</title>
+  <link rel="stylesheet" href="includes/style.css">
+</head>
+<body>
+
+  <header>
+    <h1>CSSFontFace UAF Exploit</h1>
+    <h3 id="UA">Running on: </h3>
+  </header>
+
+  <div class="btn-container">
+    <div class="kernel-selector">
+        <button type="radio" id="jbBtn">Click to Jeilbrek</button>
+      </div>
+    <label class="autoJb" for="autoJbInput">
+      <input id="autoJbInput" type="checkbox">
+      <span class="autoJbText">Auto Jeilbrek</span>
+    </label>
+  </div>
+
+  <main class="main-layout">
+    <div class="media-box">
+      <div class="cat">
+        <img src="includes/cat.jpg" alt="A cat staring at you">
+      </div>
+      <div class="credits">
+        <h4>Credits</h4>
+        <hr>
+        <ul>
+          <li>Nathan Fargo</li>
+          <li>ufm42</li>
+          <li>ArabPixel</li>
+          <li>AlAzif</li>
+          <li>m0zz</li>
+          <li>Dr.Yenyen</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="console-wrapper">
+      <div class="console-header">
+        <span class="status-dot"></span>
+        <span>Console</span>
+      </div>
+      <pre id="console">Ready. Awaiting execution...</pre>
+    </div>
+  </main>
+
+  <script src="src/main.js"></script>
+  <script src="includes/script.js"></script>
+</body>
 </html>

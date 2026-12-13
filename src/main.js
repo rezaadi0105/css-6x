@@ -73,19 +73,9 @@ async function main() {
   await load_script('src/misc.js');
 
   version.init();
+  await load_impl();
 
-  switch (version.console) {
-    case 4:
-      await load_script('src/ps4/impl.js');
-      break;
-    case 5:
-      await load_script('src/ps5/impl.js');
-      break;
-    default:
-      throw new Error(`Unsupported console ${version.console}`);
-  }
-
-  await load_script('src/userland.js');
+  await load_script('src/ps4/userland.js');
   await userland_main();
 
   await load_script('src/kernel.js');
@@ -93,4 +83,3 @@ async function main() {
 }
 
 logger.init();
-main();

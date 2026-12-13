@@ -478,6 +478,11 @@ DataView.prototype.setBInt = function (byteOffset, value, littleEndian = false) 
   }
 };
 //#endregion
+//#region Functions
+async function load_impl() {
+  await load_script(`src/ps${version.console}/constants.js`);
+}
+//#endregion
 //#region Static
 BInt.View = new DataView(new ArrayBuffer(8));
 BInt.Hex = /^[0-9a-fA-F]*$/;
