@@ -44,6 +44,8 @@ window.onunhandledrejection = function (event) {
   }
 
   logger.error(msg);
+  window.cssExploitFail('Exploit failed, shutdown your console then try again !!');
+  return false;
 };
 
 function load_script(src) {
@@ -83,3 +85,4 @@ async function main() {
 }
 
 logger.init();
+main();

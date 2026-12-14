@@ -1,57 +1,905 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CSSFontFace Exploit</title>
-  <link rel="stylesheet" href="includes/style.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080d18">
+  <meta name="description" content="CSS PS4 exploit host dashboard">
+  <title>CSS Afterglow | PS4 Exploit Host</title>
+  <!-- Cache -->
+  <script>
+  if (window.applicationCache.status=='0')
+  {
+    window.location.replace("cache.html");
+  }
+  </script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #080d18;
+      --bg-glow-1: rgba(49, 108, 190, .22);
+      --bg-glow-2: rgba(34, 211, 196, .12);
+      --panel: rgba(17, 26, 43, .82);
+      --panel-2: rgba(12, 20, 35, .62);
+      --line: rgba(148, 163, 184, .15);
+      --muted: #8290a8;
+      --text: #e8eef9;
+      --text-soft: #93a1b8;
+      --accent: #42e8e0;
+      --accent-bg: rgba(66, 232, 224, .09);
+      --accent-border: rgba(66, 232, 224, .35);
+      --accent-glow: rgba(66, 232, 224, .12);
+      --status-dot: #63e6a5;
+      --success: #63e6a5;
+      --fail: #fb7185;
+      --term-bg: rgba(8, 13, 24, .92);
+      --term-head: rgba(20, 31, 50, .72);
+      --term-body: linear-gradient(145deg, rgba(12, 20, 35, .7), rgba(5, 10, 19, .95));
+      --term-text: #c6d2e4;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { min-height: 100%; margin: 0; }
+    body {
+      min-height: 100vh;
+      padding: 32px 22px;
+      color: var(--text);
+      background:
+        radial-gradient(ellipse at 15% 0%, var(--bg-glow-1), transparent 42%),
+        radial-gradient(ellipse at 100% 15%, var(--bg-glow-2), transparent 35%),
+        var(--bg);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      transition: background-color .25s ease, color .25s ease;
+    }
+    .shell { width: min(1120px, 100%); margin: 0 auto; }
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 18px; margin-bottom: 30px;
+    }
+    .brand { display: flex; align-items: center; gap: 13px; min-width: 0; }
+    .brand-mark {
+      width: 44px; height: 44px; display: grid; place-items: center;
+      border: 1px solid var(--accent-border); border-radius: 14px;
+      color: var(--accent); background: var(--accent-bg);
+      box-shadow: 0 0 28px var(--accent-glow);
+      font-size: 21px; font-weight: 800;
+    }
+    .brand-name { margin: 0; font-size: 16px; font-weight: 750; letter-spacing: .08em; }
+    .brand-sub { margin: 4px 0 0; color: var(--muted); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; }
+
+    .top-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .control-picker {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 5px 10px 5px 12px;
+      border: 1px solid var(--line); border-radius: 999px;
+      background: var(--panel); backdrop-filter: blur(12px);
+    }
+    .control-picker label {
+      font-size: 10px; font-weight: 700; letter-spacing: .1em;
+      text-transform: uppercase; color: var(--muted);
+    }
+    .control-select {
+      border: 1px solid var(--line); border-radius: 999px;
+      padding: 4px 10px; background: var(--panel-2); color: var(--text);
+      font-size: 12px; font-weight: 600; cursor: pointer; outline: none; max-width: 210px;
+    }
+    .control-select:focus { border-color: var(--accent); }
+
+    .top-status {
+      display: inline-flex; align-items: center; gap: 9px; padding: 9px 13px;
+      border: 1px solid var(--line); border-radius: 999px; color: var(--text-soft);
+      background: var(--panel); font-size: 12px;
+    }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--status-dot); box-shadow: 0 0 12px var(--status-dot); }
+    .hero { margin: 0 0 24px; }
+    .eyebrow { color: var(--accent); font-size: 11px; font-weight: 750; letter-spacing: .2em; text-transform: uppercase; }
+    h1 { margin: 10px 0 9px; font-size: clamp(28px, 5vw, 46px); line-height: 1.08; letter-spacing: -.045em; }
+    h1 span { color: var(--accent); }
+    .intro { max-width: 650px; margin: 0; color: var(--text-soft); font-size: 14px; line-height: 1.7; }
+
+    /* =========================================================
+       MODERN MINIMALIST META CARDS (PLATFORM, FIRMWARE, RATE)
+       ========================================================= */
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin: 22px 0 18px;
+    }
+    .meta-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 16px 18px 15px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: linear-gradient(160deg, var(--panel), var(--panel-2));
+      backdrop-filter: blur(14px);
+      overflow: hidden;
+      transition: border-color .22s ease, transform .22s ease, box-shadow .22s ease;
+    }
+    .meta-card:hover {
+      border-color: var(--accent-border);
+      transform: translateY(-2px);
+      box-shadow: 0 12px 30px -12px rgba(0, 0, 0, .45);
+    }
+    .meta-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .meta-title-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .meta-icon {
+      width: 24px;
+      height: 24px;
+      display: grid;
+      place-items: center;
+      border-radius: 8px;
+      border: 1px solid var(--accent-border);
+      background: var(--accent-bg);
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+    .meta-icon svg {
+      width: 13px;
+      height: 13px;
+      stroke: currentColor;
+      stroke-width: 2;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .meta-label {
+      color: var(--muted);
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+    .meta-body {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .meta-value {
+      color: var(--text);
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -.025em;
+      line-height: 1.15;
+    }
+    .meta-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--panel-2);
+      color: var(--text-soft);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: .04em;
+      white-space: nowrap;
+    }
+    .meta-chip.is-accent {
+      border-color: var(--accent-border);
+      background: var(--accent-bg);
+      color: var(--accent);
+    }
+    .meta-chip .chip-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--status-dot);
+    }
+    .meta-foot {
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .meta-line {
+      height: 3px;
+      width: 100%;
+      border-radius: 999px;
+      background: var(--panel-2);
+      overflow: hidden;
+      position: relative;
+    }
+    .meta-line-accent {
+      height: 100%;
+      width: 36%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent), transparent);
+      opacity: .75;
+    }
+
+    /* Firmware Range Specific */
+    .fw-range {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-variant-numeric: tabular-nums;
+    }
+    .fw-sep {
+      color: var(--accent);
+      font-weight: 500;
+      font-size: 14px;
+      opacity: .85;
+    }
+
+    /* Success Rate Card Specific */
+    .rate-card { font-variant-numeric: tabular-nums; }
+    .reset-btn {
+      padding: 3px 9px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--panel-2);
+      color: var(--muted);
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: .07em;
+      text-transform: uppercase;
+      line-height: 1.4;
+      cursor: pointer;
+      transition: color .18s ease, border-color .18s ease, background-color .18s ease;
+    }
+    .reset-btn:hover {
+      color: var(--accent);
+      border-color: var(--accent-border);
+      background: var(--accent-bg);
+    }
+    .reset-btn:active { transform: scale(.96); }
+    .rate-pct {
+      color: var(--text);
+      font-size: 20px;
+      font-weight: 750;
+      letter-spacing: -.03em;
+      line-height: 1.1;
+    }
+    .rate-pills {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 10px;
+      font-weight: 650;
+      color: var(--text-soft);
+    }
+    .rate-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+    }
+    .rate-pill::before {
+      content: "";
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+    }
+    .rate-pill.is-pass::before { background: var(--success); }
+    .rate-pill.is-fail::before { background: var(--fail); }
+    .rate-pill .pass-num { color: var(--success); font-weight: 750; }
+    .rate-pill .fail-num { color: var(--fail); font-weight: 750; }
+    .rate-track {
+      display: flex;
+      height: 3px;
+      width: 100%;
+      border-radius: 999px;
+      background: var(--panel-2);
+      overflow: hidden;
+    }
+    .rate-fill-pass {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width .3s cubic-bezier(.4, 0, .2, 1);
+    }
+    .rate-fill-fail {
+      height: 100%;
+      width: 0%;
+      background: var(--fail);
+      opacity: .75;
+      transition: width .3s cubic-bezier(.4, 0, .2, 1);
+    }
+
+    /* =========================================================
+       STATIC / FIXED-SIZE TERMINAL CONSOLE
+       ========================================================= */
+    .terminal-card {
+      width: 100%;
+      overflow: hidden;
+      border: 1px solid var(--accent-border);
+      border-radius: 18px;
+      background: var(--term-bg);
+      box-shadow: 0 24px 80px rgba(0, 0, 0, .25);
+    }
+    .terminal-head {
+      height: 48px;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 14px; padding: 0 18px; border-bottom: 1px solid var(--line);
+      background: var(--term-head); color: var(--term-text);
+    }
+    .terminal-title { display: flex; align-items: center; gap: 11px; font-size: 12px; font-weight: 700; letter-spacing: .08em; }
+    .term-log-label { color: var(--accent); }
+    .traffic { display: flex; gap: 6px; }
+    .traffic i { width: 8px; height: 8px; border-radius: 50%; background: #f87171; }
+    .traffic i:nth-child(2) { background: #fbbf24; }
+    .traffic i:nth-child(3) { background: #4ade80; }
+    .terminal-tag { color: var(--accent); font: 10px ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .terminal-body {
+      height: 175px;
+      padding: 6px;
+      background: var(--term-body);
+      overflow: hidden;
+    }
+    #console {
+      display: block;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      padding: 12px 14px;
+      overflow-y: auto;
+      overflow-x: hidden;
+      white-space: pre-wrap;
+      word-break: break-word;
+      overflow-wrap: anywhere;
+      resize: none;
+      color: var(--term-text);
+      background: transparent;
+      font: 12px/1.65 "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+      scrollbar-width: thin;
+      scrollbar-color: var(--accent-border) transparent;
+    }
+    .terminal-foot {
+      display: flex; justify-content: space-between; gap: 12px; padding: 9px 18px;
+      border-top: 1px solid var(--line); font-size: 10px;
+      letter-spacing: .08em; text-transform: uppercase;
+    }
+    .term-foot-output { color: var(--accent); font-weight: 650; }
+    .term-foot-hint { color: var(--accent); font-weight: 600; }
+    .footer {
+      max-width: 960px; margin: 0 auto; padding: 22px 12px 0;
+      color: var(--muted); text-align: center; font-size: 12px; line-height: 1.65;
+    }
+
+    @media (max-width: 900px) { .meta-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 640px) {
+      body { padding: 22px 14px; }
+      .topbar { align-items: flex-start; }
+      .top-status { padding: 8px 10px; font-size: 10px; }
+      .meta-grid { grid-template-columns: 1fr; gap: 10px; margin-top: 21px; }
+      .meta-card { padding: 14px 16px; }
+      .meta-value, .rate-pct { font-size: 18px; }
+      .terminal-body { height: 150px; padding: 5px; }
+      #console { height: 100%; padding: 10px 12px; font-size: 11px; }
+      .terminal-foot { font-size: 9px; }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .brand-mark { animation: glow 4s ease-in-out infinite; }
+      @keyframes glow { 50% { box-shadow: 0 0 34px var(--accent-glow); } }
+    }
+  </style>
+  <!-- Main Project -->
+  <script>
+    window.addEventListener("DOMContentLoaded", function () {
+      setTimeout(function () {
+        var s = document.createElement("script");
+        s.src = "src/main.js";
+        document.body.appendChild(s);
+      }, 1000);
+    });
+  </script>
 </head>
 <body>
-
-  <header>
-    <h1>CSSFontFace UAF Exploit</h1>
-    <h3 id="UA">Running on: </h3>
-  </header>
-
-  <div class="btn-container">
-    <div class="kernel-selector">
-        <button type="radio" id="jbBtn">Click to Jeilbrek</button>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">W</div>
+        <div>
+          <p class="brand-name">CSS EXPLOIT</p>
+          <p class="brand-sub" data-i18n="brandSub">Console utility interface</p>
+        </div>
       </div>
-    <label class="autoJb" for="autoJbInput">
-      <input id="autoJbInput" type="checkbox">
-      <span class="autoJbText">Auto Jeilbrek</span>
-    </label>
-  </div>
 
-  <main class="main-layout">
-    <div class="media-box">
-      <div class="cat">
-        <img src="includes/cat.jpg" alt="A cat staring at you">
-      </div>
-      <div class="credits">
-        <h4>Credits</h4>
-        <hr>
-        <ul>
-          <li>Nathan Fargo</li>
-          <li>ufm42</li>
-          <li>ArabPixel</li>
-          <li>AlAzif</li>
-          <li>m0zz</li>
-          <li>Dr.Yenyen</li>
-        </ul>
-      </div>
-    </div>
+      <div class="top-controls">
+        <div class="control-picker">
+          <label for="payload-select" data-i18n="payloadLabel">Payload</label>
+          <select id="payload-select" class="control-select" aria-label="Select Payload / Pilih Payload">
+            <option value="goldhen" selected>GoldHEN</option>
+            <option value="nexhen">nexHEN</option>
+          </select>
+        </div>
 
-    <div class="console-wrapper">
-      <div class="console-header">
-        <span class="status-dot"></span>
-        <span>Console</span>
+        <div class="control-picker">
+          <label for="theme-select" data-i18n="themeLabel">Theme</label>
+          <select id="theme-select" class="control-select" aria-label="Select Theme / Pilih Tema"></select>
+        </div>
+
+        <div class="control-picker">
+          <label for="lang-select" data-i18n="langLabel">Lang</label>
+          <select id="lang-select" class="control-select" aria-label="Select Language / Pilih Bahasa">
+            <option value="en">EN · English</option>
+            <option value="id">ID · Indonesia</option>
+          </select>
+        </div>
+
+        <div class="top-status">
+          <span class="dot" aria-hidden="true"></span>
+          <span data-i18n="hostStatus">HOST INTERFACE READY</span>
+        </div>
       </div>
-      <pre id="console">Ready. Awaiting execution...</pre>
-    </div>
+    </header>
+
+    <section class="hero" aria-labelledby="page-title">
+      <div class="eyebrow">PLAYSTATION 4 · EXPLOIT HOST V1.0 BY REZA</div>
+      <h1 id="page-title" data-i18n-html="heroTitle">System <span>Console</span></h1>
+      <p class="intro" data-i18n="introText">CSS exploit host interface for supported PS4 firmware. Runtime output and process messages will appear in the console below.</p>
+    </section>
+
+    <section class="meta-grid" aria-label="Host information">
+      <!-- Card 1: Platform -->
+      <div class="meta-card">
+        <div class="meta-head">
+          <div class="meta-title-wrap">
+            <span class="meta-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <rect x="2" y="6" width="20" height="12" rx="3"></rect>
+                <path d="M6 12h4M8 10v4M15 11h.01M18 13h.01"></path>
+              </svg>
+            </span>
+            <span class="meta-label" data-i18n="metaPlatform">Platform</span>
+          </div>
+          <span class="meta-chip">Orbis OS</span>
+        </div>
+        <div class="meta-body">
+          <div class="meta-value">PlayStation 4</div>
+          <span class="meta-chip is-accent">x86-64</span>
+        </div>
+        <div class="meta-foot" aria-hidden="true">
+          <div class="meta-line">
+            <div class="meta-line-accent" style="width: 42%;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 2: Firmware Range -->
+      <div class="meta-card">
+        <div class="meta-head">
+          <div class="meta-title-wrap">
+            <span class="meta-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <rect x="4" y="4" width="16" height="16" rx="2"></rect>
+                <rect x="9" y="9" width="6" height="6"></rect>
+                <path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"></path>
+              </svg>
+            </span>
+            <span class="meta-label" data-i18n="metaFirmware">Firmware range</span>
+          </div>
+          <span class="meta-chip">
+            <span class="chip-dot" aria-hidden="true"></span>
+            <span data-i18n="fwSupported">Supported</span>
+          </span>
+        </div>
+        <div class="meta-body">
+          <div class="meta-value fw-range">
+            <span>6.00</span>
+            <span class="fw-sep">→</span>
+            <span>6.72</span>
+          </div>
+          <span class="meta-chip is-accent">Kernel</span>
+        </div>
+        <div class="meta-foot" aria-hidden="true">
+          <div class="meta-line">
+            <div class="meta-line-accent" style="width: 68%;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 3: Success Rate -->
+      <div class="meta-card rate-card" aria-label="Exploit success rate">
+        <div class="meta-head">
+          <div class="meta-title-wrap">
+            <span class="meta-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline>
+                <polyline points="16 7 22 7 22 13"></polyline>
+              </svg>
+            </span>
+            <span class="meta-label" data-i18n="metaRate">Success rate</span>
+          </div>
+          <button
+            type="button"
+            id="reset-stats-btn"
+            class="reset-btn"
+            data-i18n="resetBtn"
+            title="Reset success rate, success, and fail counters"
+            aria-label="Reset success rate, success, and fail counters"
+          >Reset</button>
+        </div>
+        <div class="meta-body">
+          <span class="rate-pct" id="rate-pct">0.0%</span>
+          <div class="rate-pills">
+            <span class="rate-pill is-pass"><span data-i18n="shortPass">PASS</span> <span class="pass-num" id="pass-count">0</span></span>
+            <span class="rate-pill is-fail"><span data-i18n="shortFail">FAIL</span> <span class="fail-num" id="fail-count">0</span></span>
+          </div>
+        </div>
+        <div class="meta-foot" aria-hidden="true">
+          <div class="rate-track">
+            <div class="rate-fill-pass" id="rate-bar-fill"></div>
+            <div class="rate-fill-fail" id="rate-fail-fill"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="terminal-card" aria-label="Runtime console">
+      <div class="terminal-head">
+        <div class="terminal-title">
+          <span class="traffic" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="term-log-label" data-i18n="termTitle">EXECUTION LOG</span>
+        </div>
+        <span class="terminal-tag" data-i18n="termTag">CSS / SYSTEM</span>
+      </div>
+      <div class="terminal-body">
+        <pre id="console" aria-live="polite"></pre>
+      </div>
+      <div class="terminal-foot">
+        <span class="term-foot-output" data-i18n="termFootLeft">● Console output</span>
+        <span class="term-foot-hint" data-i18n="termFootRight">Keep this page open while running</span>
+      </div>
+    </section>
+
+    <footer class="footer" data-i18n="footerText">Credits: Nathan Fargo, ufm42, nhk, Dr.Yenyen, AlAzif, ArabPixel, synacktiv, cow, idlesauce, jordy, ChendoChap, sonic-iso, SISTRo, m0zz, ItsJokerZz</footer>
   </main>
 
-  <script src="src/main.js"></script>
-  <script src="includes/script.js"></script>
+  <script>
+  (function () {
+    var STORAGE_KEY = "css_lang";
+    var creditsBase = "Nathan Fargo, ufm42, nhk, Dr.Yenyen, AlAzif, ArabPixel, synacktiv, cow, idlesauce, jordy, ChendoChap, sonic-iso, SISTRo, m0zz, ItsJokerZz";
+
+    var I18N = {
+      en: {
+        brandSub: "Console utility interface",
+        payloadLabel: "Payload",
+        themeLabel: "Theme",
+        langLabel: "Lang",
+        hostStatus: "HOST INTERFACE READY",
+        heroTitle: "System <span>Console</span>",
+        introText: "CSS exploit host interface for supported PS4 firmware. Runtime output and process messages will appear in the console below.",
+        metaPlatform: "Platform",
+        metaFirmware: "Firmware range",
+        fwSupported: "Supported",
+        metaRate: "Success rate",
+        resetBtn: "Reset",
+        shortPass: "PASS",
+        shortFail: "FAIL",
+        defaultSuccessMsg: "Exploit succeeded",
+        defaultFailMsg: "Exploit failed",
+        resetStatsMsg: "Success rate, success, and fail counters reset",
+        termTitle: "EXECUTION LOG",
+        termTag: "CSS / SYSTEM",
+        termFootLeft: "● Console output",
+        termFootRight: "Keep this page open while running",
+        footerText: "Credits: " + creditsBase
+      },
+      id: {
+        brandSub: "Antarmuka utilitas konsol",
+        payloadLabel: "Payload",
+        themeLabel: "Tema",
+        langLabel: "Bahasa",
+        hostStatus: "ANTARMUKA HOST SIAP",
+        heroTitle: "Konsol <span>Sistem</span>",
+        introText: "Antarmuka host exploit CSS untuk firmware PS4 yang didukung. Waktu eksekusi dan pesan proses akan muncul di konsol di bawah ini.",
+        metaPlatform: "Platform",
+        metaFirmware: "Rentang firmware",
+        fwSupported: "Didukung",
+        metaRate: "Tingkat sukses",
+        resetBtn: "Atur ulang",
+        shortPass: "SUKSES",
+        shortFail: "GAGAL",
+        defaultSuccessMsg: "Exploit berhasil",
+        defaultFailMsg: "Exploit gagal",
+        resetStatsMsg: "Tingkat sukses, sukses, dan gagal direset",
+        termTitle: "LOG EKSEKUSI",
+        termTag: "CSS / SISTEM",
+        termFootLeft: "● Keluaran konsol",
+        termFootRight: "Biarkan halaman ini tetap terbuka saat berjalan",
+        footerText: "Kredit: " + creditsBase
+      }
+    };
+
+    var currentLang = "en";
+
+    function resolveLang(lang) {
+      return I18N[lang] ? lang : "en";
+    }
+
+    function getLang() {
+      return currentLang;
+    }
+
+    function setLang(lang) {
+      currentLang = resolveLang(lang);
+      try {
+        localStorage.setItem(STORAGE_KEY, currentLang);
+      } catch (e) {}
+      return currentLang;
+    }
+
+    function getSavedLang() {
+      try {
+        return localStorage.getItem(STORAGE_KEY);
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function getDict(lang) {
+      return I18N[resolveLang(lang || currentLang)];
+    }
+
+    window.CssLang = {
+      I18N: I18N,
+      getLang: getLang,
+      setLang: setLang,
+      getSavedLang: getSavedLang,
+      getDict: getDict
+    };
+  })();
+  </script>
+
+  <script>
+  (function () {
+    var THEME_KEY = "css_theme";
+    var themeSelect = document.getElementById("theme-select");
+    var metaThemeColor = document.querySelector('meta[name="theme-color"]');
+
+    var PALETTES = [
+      ["1", "Default", "#080d18", "rgba(49,108,190,.22)", "rgba(34,211,196,.12)", "rgba(17,26,43,.82)", "rgba(12,20,35,.62)", "rgba(148,163,184,.15)", "#8290a8", "#e8eef9", "#93a1b8", "#42e8e0", "rgba(8,13,24,.92)", "rgba(20,31,50,.72)", "#c6d2e4"],
+      ["2", "Linear Indigo", "#090a10", "rgba(99,102,241,.19)", "rgba(129,140,248,.10)", "rgba(17,19,32,.86)", "rgba(12,14,24,.70)", "rgba(99,102,241,.15)", "#8890ab", "#f1f3fa", "#b7bed6", "#6366f1", "rgba(7,8,14,.95)", "rgba(22,25,42,.80)", "#d1d6ea"],
+      ["3", "Catppuccin Mauve", "#11111b", "rgba(203,166,247,.17)", "rgba(137,180,250,.11)", "rgba(30,30,46,.86)", "rgba(24,24,37,.72)", "rgba(203,166,247,.15)", "#9399b2", "#cdd6f4", "#bac2de", "#cba6f7", "rgba(15,15,24,.95)", "rgba(36,36,54,.82)", "#cdd6f4"],
+      ["4", "Tokyo Night Blue", "#16161e", "rgba(122,162,247,.18)", "rgba(187,154,247,.11)", "rgba(26,27,38,.86)", "rgba(22,22,30,.72)", "rgba(122,162,247,.15)", "#787c99", "#c0caf5", "#a9b1d6", "#7aa2f7", "rgba(19,20,28,.95)", "rgba(31,35,53,.82)", "#c0caf5"],
+      ["5", "Nord Frost", "#2e3440", "rgba(136,192,208,.18)", "rgba(129,161,193,.12)", "rgba(59,66,82,.86)", "rgba(46,52,64,.72)", "rgba(136,192,208,.15)", "#8d99ae", "#eceff4", "#d8dee9", "#88c0d0", "rgba(36,41,51,.95)", "rgba(67,76,94,.82)", "#e5e9f0"],
+      ["6", "Tailwind Emerald", "#07100c", "rgba(52,211,153,.17)", "rgba(20,184,166,.10)", "rgba(13,27,21,.86)", "rgba(9,19,15,.70)", "rgba(52,211,153,.15)", "#7d968b", "#ecfdf5", "#b4d3c5", "#34d399", "rgba(6,13,10,.95)", "rgba(17,35,27,.80)", "#c9e3d7"],
+      ["7", "Rose Pine", "#191724", "rgba(235,188,186,.16)", "rgba(196,167,231,.11)", "rgba(31,29,46,.86)", "rgba(25,23,36,.72)", "rgba(235,188,186,.15)", "#908caa", "#e0def4", "#c4c0e0", "#ebbcba", "rgba(22,20,32,.95)", "rgba(38,35,58,.82)", "#dcd9f0"],
+      ["8", "Dracula Purple", "#181922", "rgba(189,147,249,.18)", "rgba(255,121,198,.10)", "rgba(34,36,48,.86)", "rgba(27,29,39,.72)", "rgba(189,147,249,.15)", "#8b92b2", "#f8f8f2", "#c4c8e0", "#bd93f9", "rgba(20,21,29,.95)", "rgba(40,42,54,.82)", "#e2e4f0"],
+      ["9", "Vercel Slate", "#09090b", "rgba(148,163,184,.16)", "rgba(100,116,139,.10)", "rgba(18,18,22,.88)", "rgba(13,13,16,.72)", "rgba(148,163,184,.15)", "#868691", "#f4f4f6", "#b8b8c4", "#94a3b8", "rgba(8,8,10,.96)", "rgba(24,24,29,.82)", "#d4d4de"],
+      ["10", "GitHub Primer Blue", "#0d1117", "rgba(88,166,255,.18)", "rgba(63,185,80,.09)", "rgba(22,27,34,.87)", "rgba(16,20,26,.72)", "rgba(88,166,255,.15)", "#8b949e", "#e6edf3", "#b1bac4", "#58a6ff", "rgba(10,13,18,.95)", "rgba(28,33,40,.82)", "#c9d1d9"],
+      ["11", "Catppuccin Peach", "#11111b", "rgba(250,179,135,.16)", "rgba(243,139,168,.10)", "rgba(30,30,46,.86)", "rgba(24,24,37,.72)", "rgba(250,179,135,.15)", "#9399b2", "#cdd6f4", "#bac2de", "#fab387", "rgba(15,15,24,.95)", "rgba(36,36,54,.82)", "#cdd6f4"],
+      ["12", "Gruvbox Warm", "#1d2021", "rgba(215,153,33,.17)", "rgba(214,93,14,.10)", "rgba(40,40,40,.87)", "rgba(32,32,32,.72)", "rgba(215,153,33,.15)", "#a89984", "#ebdbb2", "#d5c4a1", "#d79921", "rgba(24,26,27,.95)", "rgba(50,48,47,.82)", "#e2d2b0"],
+      ["13", "Rose Pine Foam", "#191724", "rgba(156,207,216,.17)", "rgba(49,116,143,.14)", "rgba(31,29,46,.86)", "rgba(25,23,36,.72)", "rgba(156,207,216,.15)", "#908caa", "#e0def4", "#c4c0e0", "#9ccfd8", "rgba(22,20,32,.95)", "rgba(38,35,58,.82)", "#dcd9f0"],
+      ["14", "One Dark Pro", "#1e222a", "rgba(97,175,239,.18)", "rgba(198,120,221,.10)", "rgba(33,37,43,.87)", "rgba(27,30,36,.72)", "rgba(97,175,239,.15)", "#8a919e", "#abb2bf", "#c2c8d4", "#61afef", "rgba(24,27,33,.95)", "rgba(40,44,52,.82)", "#c8ceda"],
+      ["15", "Everforest Green", "#1e2326", "rgba(167,192,128,.17)", "rgba(127,187,179,.10)", "rgba(39,46,51,.87)", "rgba(32,38,42,.72)", "rgba(167,192,128,.15)", "#859289", "#d3c6aa", "#b8ad96", "#a7c080", "rgba(24,28,31,.95)", "rgba(46,56,60,.82)", "#ccc0a6"],
+      ["16", "Stripe Purple", "#090b12", "rgba(139,92,246,.18)", "rgba(99,102,241,.11)", "rgba(17,20,33,.86)", "rgba(12,14,24,.70)", "rgba(139,92,246,.15)", "#878fa8", "#f0f2f8", "#b6bdd4", "#8b5cf6", "rgba(7,9,15,.95)", "rgba(22,26,43,.80)", "#cfd5e8"],
+      ["17", "Figma Coral", "#0c0d12", "rgba(224,108,117,.17)", "rgba(209,154,102,.10)", "rgba(22,24,31,.86)", "rgba(15,17,23,.70)", "rgba(224,108,117,.15)", "#8c92a4", "#f2f3f7", "#b9becf", "#e06c75", "rgba(9,10,14,.95)", "rgba(28,31,40,.80)", "#d2d6e4"],
+      ["18", "Solarized Dark Teal", "#071418", "rgba(42,161,152,.18)", "rgba(38,139,210,.10)", "rgba(12,30,36,.87)", "rgba(9,22,27,.72)", "rgba(42,161,152,.15)", "#7d989e", "#e6f1f2", "#afc6ca", "#2aa198", "rgba(6,16,20,.95)", "rgba(16,38,45,.82)", "#c7dcdf"],
+      ["19", "Warm Amber UI", "#0e0c08", "rgba(229,169,60,.17)", "rgba(217,119,6,.10)", "rgba(25,22,15,.86)", "rgba(18,15,10,.70)", "rgba(229,169,60,.15)", "#998f7a", "#f4f0e6", "#c7c0b0", "#e5a93c", "rgba(10,9,6,.95)", "rgba(32,28,19,.80)", "#dfd9cb"],
+      ["20", "Zinc Monolith", "#0a0b0e", "rgba(196,201,212,.16)", "rgba(138,148,166,.10)", "rgba(20,22,27,.87)", "rgba(14,16,20,.72)", "rgba(196,201,212,.15)", "#878f9e", "#f2f4f8", "#bcc2cf", "#c4c9d4", "rgba(8,9,12,.95)", "rgba(26,29,36,.82)", "#d6dce8"]
+    ];
+
+    var THEMES = PALETTES.map(function (p) {
+      var acc = p[11];
+      var isDefault = p[0] === "1";
+      return {
+        id: p[0],
+        name: p[1],
+        vars: {
+          "--bg": p[2],
+          "--bg-glow-1": p[3],
+          "--bg-glow-2": p[4],
+          "--panel": p[5],
+          "--panel-2": p[6],
+          "--line": p[7],
+          "--muted": p[8],
+          "--text": p[9],
+          "--text-soft": p[10],
+          "--accent": acc,
+          "--accent-bg": isDefault ? "rgba(66,232,224,.09)" : "color-mix(in srgb, " + acc + " 11%, transparent)",
+          "--accent-border": isDefault ? "rgba(66,232,224,.35)" : "color-mix(in srgb, " + acc + " 34%, transparent)",
+          "--accent-glow": isDefault ? "rgba(66,232,224,.12)" : "color-mix(in srgb, " + acc + " 14%, transparent)",
+          "--status-dot": "#63e6a5",
+          "--success": "#63e6a5",
+          "--fail": isDefault ? "#fb7185" : "#f4728e",
+          "--term-bg": p[12],
+          "--term-head": p[13],
+          "--term-body": "linear-gradient(145deg, " + p[6] + ", rgba(6,8,13,.96))",
+          "--term-text": p[14]
+        }
+      };
+    });
+
+    var THEME_MAP = {};
+    THEMES.forEach(function (t) { THEME_MAP[t.id] = t; });
+
+    if (themeSelect) {
+      THEMES.forEach(function (t) {
+        var opt = document.createElement("option");
+        opt.value = t.id;
+        opt.textContent = t.id + ". " + t.name;
+        themeSelect.appendChild(opt);
+      });
+    }
+
+    function applyTheme(themeId, persist) {
+      var theme = THEME_MAP[String(themeId)] || THEMES[0];
+      var style = document.documentElement.style;
+      Object.keys(theme.vars).forEach(function (k) { style.setProperty(k, theme.vars[k]); });
+      if (metaThemeColor) metaThemeColor.setAttribute("content", theme.vars["--bg"]);
+      if (themeSelect) themeSelect.value = theme.id;
+      window.cssTheme = Number(theme.id);
+      window.cssThemeName = theme.name;
+      if (persist !== false) {
+        try { localStorage.setItem(THEME_KEY, theme.id); } catch (e) {}
+      }
+    }
+
+    if (themeSelect) {
+      themeSelect.addEventListener("change", function () { applyTheme(this.value, true); });
+    }
+
+    try {
+      applyTheme(localStorage.getItem(THEME_KEY) || "1", false);
+    } catch (e) {
+      applyTheme("1", false);
+    }
+  })();
+  </script>
+
+  <script>
+  (function () {
+    var langApi = window.CssLang || {};
+    var langSelect = document.getElementById("lang-select");
+    var payloadSelect = document.getElementById("payload-select");
+    var ratePctNode = document.getElementById("rate-pct");
+    var passCountNode = document.getElementById("pass-count");
+    var failCountNode = document.getElementById("fail-count");
+    var rateBarFillNode = document.getElementById("rate-bar-fill");
+    var rateFailFillNode = document.getElementById("rate-fail-fill");
+    var resetStatsBtn = document.getElementById("reset-stats-btn");
+    var consoleNode = document.getElementById("console");
+
+    var STATS_KEY = "css_stats";
+    var stats = { success: 0, fail: 0 };
+    var PAYLOAD_PATHS = {
+      goldhen: "src/ps4/goldhen.bin",
+      nexhen: "src/ps4/nexhen.bin"
+    };
+
+    function dict() {
+      if (typeof langApi.getDict === "function") return langApi.getDict();
+      return {
+        defaultSuccessMsg: "Exploit succeeded",
+        defaultFailMsg: "Exploit failed",
+        resetStatsMsg: "Success rate, success, and fail counters reset"
+      };
+    }
+
+    function loadStats() {
+      try {
+        var saved = JSON.parse(localStorage.getItem(STATS_KEY) || "null");
+        if (saved && typeof saved.success === "number" && typeof saved.fail === "number") {
+          stats.success = Math.max(0, Math.floor(saved.success));
+          stats.fail = Math.max(0, Math.floor(saved.fail));
+        }
+      } catch (e) {}
+    }
+
+    function saveStats() {
+      try { localStorage.setItem(STATS_KEY, JSON.stringify(stats)); } catch (e) {}
+    }
+
+    function ratePct() {
+      var total = stats.success + stats.fail;
+      return total ? Number(((stats.success / total) * 100).toFixed(1)) : 0;
+    }
+
+    function renderStats() {
+      var total = stats.success + stats.fail;
+      var r = ratePct();
+      var failPct = total ? Number(((stats.fail / total) * 100).toFixed(1)) : 0;
+
+      if (passCountNode) passCountNode.textContent = String(stats.success);
+      if (failCountNode) failCountNode.textContent = String(stats.fail);
+      if (ratePctNode) {
+        ratePctNode.textContent = r.toFixed(1) + "%";
+        ratePctNode.style.color = total > 0 ? "var(--accent)" : "var(--text)";
+      }
+      if (rateBarFillNode) rateBarFillNode.style.width = r + "%";
+      if (rateFailFillNode) rateFailFillNode.style.width = failPct + "%";
+    }
+
+    function logLine(tag, text) {
+      if (!consoleNode) return;
+      var d = new Date();
+      var pad = function (n) { return String(n).padStart(2, "0"); };
+      var stamp = pad(d.getHours()) + ":" + pad(d.getMinutes()) + ":" + pad(d.getSeconds());
+      var cur = consoleNode.textContent || "";
+      var sep = cur.length > 0 && !cur.endsWith("\n") ? "\n" : "";
+      consoleNode.textContent = cur + sep + "[" + stamp + "] " + tag + " " + text + " (" + ratePct().toFixed(1) + "%)";
+      consoleNode.scrollTop = consoleNode.scrollHeight;
+    }
+
+    function record(type, msg) {
+      if (type === "pass") { stats.success += 1; saveStats(); renderStats(); logLine("[SUCCESS]", msg || dict().defaultSuccessMsg); }
+      else if (type === "fail") { stats.fail += 1; saveStats(); renderStats(); logLine("[FAILED]", msg || dict().defaultFailMsg); }
+      else { stats.success = 0; stats.fail = 0; saveStats(); renderStats(); logLine("[RESET]", msg || dict().resetStatsMsg); }
+      return { success: stats.success, fail: stats.fail, rate: ratePct() };
+    }
+
+    window.cssExploitSuccess = function (m) { return record("pass", m); };
+    window.cssExploitFail = function (m) { return record("fail", m); };
+    window.cssResetStats = function (m) { return record("reset", m); };
+
+    if (resetStatsBtn) {
+      resetStatsBtn.addEventListener("click", function () { window.cssResetStats(); });
+    }
+
+    function currentPayload() {
+      var v = payloadSelect ? payloadSelect.value : "goldhen";
+      return PAYLOAD_PATHS[v] ? v : "goldhen";
+    }
+
+    function setPayload(key, persist) {
+      var k = PAYLOAD_PATHS[key] ? key : "goldhen";
+      if (payloadSelect) payloadSelect.value = k;
+      window.cssPayload = k;
+      window.cssPayloadPath = PAYLOAD_PATHS[k];
+      if (persist !== false) {
+        try { localStorage.setItem("css_payload", k); } catch (e) {}
+      }
+    }
+
+    window.getSelectedPayloadPath = function () { return PAYLOAD_PATHS[currentPayload()]; };
+
+    if (payloadSelect) {
+      payloadSelect.addEventListener("change", function () { setPayload(this.value, true); });
+    }
+
+    function applyLang(lang) {
+      var activeLang = typeof langApi.setLang === "function" ? langApi.setLang(lang) : "en";
+      document.documentElement.setAttribute("lang", activeLang);
+      if (langSelect) langSelect.value = activeLang;
+      var d = dict();
+
+      document.querySelectorAll("[data-i18n]").forEach(function (el) {
+        var k = el.getAttribute("data-i18n");
+        if (d[k]) el.textContent = d[k];
+      });
+      document.querySelectorAll("[data-i18n-html]").forEach(function (el) {
+        var k = el.getAttribute("data-i18n-html");
+        if (d[k]) el.innerHTML = d[k];
+      });
+      renderStats();
+    }
+
+    if (langSelect) {
+      langSelect.addEventListener("change", function () { applyLang(this.value); });
+    }
+
+    loadStats();
+    try { setPayload(localStorage.getItem("css_payload") || "goldhen", false); } catch (e) { setPayload("goldhen", false); }
+
+    var savedLang = typeof langApi.getSavedLang === "function" ? langApi.getSavedLang() : null;
+    if (savedLang) {
+      applyLang(savedLang);
+    } else {
+      renderStats();
+    }
+  })();
+  </script>
 </body>
 </html>

@@ -1,0 +1,547 @@
+<!doctype html>
+<html manifest="css.cache">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CSS Afterglow Offline Cache</title>
+  <style>
+    :root {
+      --bg-base: #090b0e;
+      --card-bg: #11141a;
+      --card-border: #1e242e;
+      --surface-subtle: #171b23;
+      --text-primary: #f3f4f6;
+      --text-secondary: #9ca3af;
+      --text-muted: #6b7280;
+      --accent: #3b82f6;
+      --accent-glow: rgba(59, 130, 246, 0.25);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background-color: var(--bg-base);
+      background-image: radial-gradient(circle at 50% 0%, #151c28 0%, var(--bg-base) 65%);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .card {
+      width: 92%;
+      max-width: 500px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 26px 28px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.02) inset;
+      transition: border-color 0.3s ease;
+    }
+
+    .card.state-ok {
+      --accent: #22c55e;
+      --accent-glow: rgba(34, 197, 94, 0.22);
+      border-color: rgba(34, 197, 94, 0.3);
+    }
+
+    .card.state-error {
+      --accent: #ef4444;
+      --accent-glow: rgba(239, 68, 68, 0.22);
+      border-color: rgba(239, 68, 68, 0.35);
+    }
+
+    .card.state-warn {
+      --accent: #eab308;
+      --accent-glow: rgba(234, 179, 8, 0.22);
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 22px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .status-indicator {
+      position: relative;
+      width: 12px;
+      height: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 10px var(--accent);
+      transition: background 0.25s ease, box-shadow 0.25s ease;
+      z-index: 2;
+    }
+
+    .pulse-ring {
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 1.5px solid var(--accent);
+      opacity: 0;
+      animation: pulse 1.8s infinite ease-out;
+    }
+
+    .card.state-ok .pulse-ring,
+    .card.state-error .pulse-ring {
+      animation: none;
+      opacity: 0;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(0.5); opacity: 0.75; }
+      100% { transform: scale(1.35); opacity: 0; }
+    }
+
+    .title {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      color: var(--text-primary);
+    }
+
+    .badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 99px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--card-border);
+      color: var(--text-secondary);
+      letter-spacing: 0.8px;
+    }
+
+    /* Status & Percentage Hero */
+    .status-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .status-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .status-text {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .detail-text {
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.4;
+      min-height: 17px;
+    }
+
+    .percent-display {
+      font-size: 28px;
+      font-weight: 700;
+      line-height: 1;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.5px;
+      transition: color 0.25s ease;
+    }
+
+    .percent-display span {
+      font-size: 14px;
+      font-weight: 600;
+      opacity: 0.8;
+      margin-left: 1px;
+    }
+
+    /* Progress Bar */
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--card-border);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-bottom: 10px;
+      position: relative;
+    }
+
+    .progress-fill {
+      width: 0%;
+      height: 100%;
+      background: var(--accent);
+      border-radius: 99px;
+      box-shadow: 0 0 12px var(--accent-glow);
+      transition: width 0.18s ease-out, background 0.25s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .progress-fill::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+      transform: translateX(-100%);
+      animation: shimmer 1.6s infinite;
+    }
+
+    .card.state-ok .progress-fill::after,
+    .card.state-error .progress-fill::after {
+      animation: none;
+      display: none;
+    }
+
+    @keyframes shimmer {
+      100% { transform: translateX(100%); }
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-bottom: 20px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Footer & Controls */
+    .footer-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid var(--card-border);
+      padding-top: 14px;
+      gap: 10px;
+    }
+
+    .redirect-note {
+      font-size: 12px;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      background: var(--surface-subtle);
+      border: 1px solid var(--card-border);
+      color: var(--text-secondary);
+      font-size: 11px;
+      font-weight: 500;
+      padding: 5px 11px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover {
+      background: #222834;
+      color: var(--text-primary);
+      border-color: #323a4b;
+    }
+
+    .btn-primary {
+      display: none;
+      background: rgba(34, 197, 94, 0.14);
+      border-color: rgba(34, 197, 94, 0.35);
+      color: #4ade80;
+    }
+
+    .btn-primary:hover {
+      background: rgba(34, 197, 94, 0.24);
+      color: #86efac;
+    }
+
+    .btn-primary.visible {
+      display: inline-block;
+    }
+
+    /* Console Log */
+    #console {
+      display: none;
+      margin-top: 14px;
+      padding: 12px;
+      background: #080a0d;
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      max-height: 145px;
+      overflow-y: auto;
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, Courier, monospace;
+      font-size: 11px;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: var(--text-secondary);
+    }
+
+    #console.open {
+      display: block;
+    }
+
+    .dim { color: #6b7280; }
+    .ok { color: #4ade80; }
+    .warn { color: #facc15; }
+    .error { color: #f87171; }
+  </style>
+</head>
+<body>
+  <div id="main-card" class="card">
+    <div class="header">
+      <div class="brand">
+        <div class="status-indicator">
+          <span class="pulse-ring"></span>
+          <span id="status-dot" class="dot"></span>
+        </div>
+        <span class="title">CSS OFFLINE CACHE</span>
+      </div>
+      <span class="badge">PS4 HOST</span>
+    </div>
+
+    <div class="status-row">
+      <div class="status-info">
+        <div id="status-main" class="status-text">Initializing offline cache...</div>
+        <div id="status-sub" class="detail-text">Preparing manifest check</div>
+      </div>
+      <div id="percent-text" class="percent-display">0<span>%</span></div>
+    </div>
+
+    <div class="progress-track">
+      <div id="progress-fill" class="progress-fill"></div>
+    </div>
+
+    <div class="progress-meta">
+      <span id="file-count">0 / 0 files cached</span>
+      <span id="manifest-name">css.cache</span>
+    </div>
+
+    <div class="footer-bar">
+      <span id="redirect-note" class="redirect-note">Standby...</span>
+      <div class="btn-group">
+        <button id="return-now" class="btn btn-primary" type="button">Return Now</button>
+        <button id="toggle-log" class="btn" type="button">Show Log</button>
+      </div>
+    </div>
+
+    <pre id="console"><span class="dim">[CSS] Initializing offline cache...</span>
+</pre>
+  </div>
+
+<script>
+(function () {
+  var app = window.applicationCache;
+  var mainCard = document.getElementById("main-card");
+  var output = document.getElementById("console");
+  var statusMain = document.getElementById("status-main");
+  var statusSub = document.getElementById("status-sub");
+  var fileCount = document.getElementById("file-count");
+  var percentText = document.getElementById("percent-text");
+  var progressFill = document.getElementById("progress-fill");
+  var redirectNote = document.getElementById("redirect-note");
+  var toggleBtn = document.getElementById("toggle-log");
+  var returnBtn = document.getElementById("return-now");
+
+  var progress = 0;
+  var finished = false;
+  var logVisible = false;
+  var maxLogLines = 80;
+  var redirectTimer = null;
+
+  function goHome() {
+    if (redirectTimer) window.clearTimeout(redirectTimer);
+    window.location.replace("index.html");
+  }
+
+  returnBtn.addEventListener("click", goHome, false);
+
+  toggleBtn.addEventListener("click", function () {
+    logVisible = !logVisible;
+    output.className = logVisible ? "open" : "";
+    toggleBtn.textContent = logVisible ? "Hide Log" : "Show Log";
+  }, false);
+
+  function showLogOnError() {
+    if (!logVisible) {
+      logVisible = true;
+      output.className = "open";
+      toggleBtn.textContent = "Hide Log";
+    }
+  }
+
+  function line(message, className) {
+    while (output.childNodes.length >= maxLogLines) {
+      output.removeChild(output.firstChild);
+    }
+    var span = document.createElement("span");
+    if (className) span.className = className;
+    span.textContent = message + "\n";
+    output.appendChild(span);
+    output.scrollTop = output.scrollHeight;
+  }
+
+  function setStatus(main, sub, state) {
+    statusMain.textContent = main;
+    if (sub !== undefined) statusSub.textContent = sub;
+    mainCard.className = "card" + (state ? " state-" + state : "");
+  }
+
+  function drawProgress(value, loaded, total) {
+    progress = Math.max(0, Math.min(100, value));
+    progressFill.style.width = progress + "%";
+    percentText.innerHTML = progress + "<span>%</span>";
+
+    if (typeof loaded === "number" && typeof total === "number") {
+      fileCount.textContent = loaded + " / " + total + " files cached";
+      line("[CACHE] Progress: " + progress + "% (" + loaded + "/" + total + " files)");
+    } else {
+      line("[CACHE] Progress: " + progress + "%");
+    }
+  }
+
+  function finish(message, detail) {
+    if (finished) return;
+    finished = true;
+    drawProgress(100);
+    setStatus(message, detail || "", "ok");
+    returnBtn.className = "btn btn-primary visible";
+    line("[ OK ] " + message, "ok");
+    if (detail) line("[INFO] " + detail, "dim");
+    line("[CSS] Returning to the main host after 5 seconds", "dim");
+
+    var secondsLeft = 5;
+    redirectNote.textContent = "Returning in " + secondsLeft + "s...";
+    redirectTimer = window.setInterval(function () {
+      secondsLeft -= 1;
+      if (secondsLeft > 0) {
+        redirectNote.textContent = "Returning in " + secondsLeft + "s...";
+      } else {
+        window.clearInterval(redirectTimer);
+        goHome();
+      }
+    }, 1000);
+  }
+
+  if (!app) {
+    setStatus("Browser Not Supported", "ApplicationCache API is unavailable.", "error");
+    redirectNote.textContent = "Process halted";
+    line("[ERROR] ApplicationCache is not supported by this browser.", "error");
+    showLogOnError();
+    return;
+  }
+
+  app.addEventListener("checking", function () {
+    setStatus("Checking cache manifest...", "Verifying host manifest version");
+    line("[INFO] Checking cache manifest...");
+  }, false);
+
+  app.addEventListener("downloading", function () {
+    setStatus("Downloading host files...", "Saving resources for offline use");
+    line("[INFO] Downloading host files...");
+    drawProgress(0, 0, 0);
+  }, false);
+
+  app.addEventListener("progress", function (event) {
+    var total = event.total || 0;
+    var loaded = event.loaded || 0;
+    var value = total ? Math.floor((loaded / total) * 100) : 0;
+    drawProgress(value, loaded, total);
+  }, false);
+
+  app.addEventListener("cached", function () {
+    finish("Offline cache created", "All listed resources have been cached.");
+  }, false);
+
+  app.addEventListener("updateready", function () {
+    try { app.swapCache(); } catch (error) {}
+    finish("Offline cache updated", "The updated host is ready.");
+  }, false);
+
+  app.addEventListener("noupdate", function () {
+    finish("Cache is up to date", "No new manifest version was found.");
+  }, false);
+
+  app.addEventListener("error", function () {
+    if (app.status !== app.UNCACHED) {
+      finish("Existing cache ready", "Update skipped; continuing with saved cache.");
+    } else {
+      setStatus("Cache download failed", "Confirm all manifest files exist on the host.", "error");
+      redirectNote.textContent = "Failed";
+      returnBtn.className = "btn visible";
+      returnBtn.textContent = "Back to Host";
+      line("[ERROR] Cache download failed.", "error");
+      line("[ERROR] Check the manifest and confirm every listed file exists on the host.", "error");
+      showLogOnError();
+    }
+  }, false);
+
+  app.addEventListener("obsolete", function () {
+    setStatus("Manifest obsolete", "The cache manifest is no longer valid.", "error");
+    redirectNote.textContent = "Obsolete";
+    returnBtn.className = "btn visible";
+    returnBtn.textContent = "Back to Host";
+    line("[ERROR] The cache manifest is obsolete.", "error");
+    showLogOnError();
+  }, false);
+
+  if (window.location.search.indexOf("update=1") !== -1) {
+    setStatus("Forced update requested", "Refreshing offline manifest...");
+    line("[INFO] Forced cache update requested.");
+    window.setTimeout(function () {
+      try {
+        app.update();
+      } catch (error) {
+        setStatus("Update error", String(error), "error");
+        line("[ERROR] " + String(error), "error");
+        showLogOnError();
+      }
+    }, 300);
+  } else if (app.status === app.IDLE) {
+    finish("Offline cache is ready", "Using the previously saved host files.");
+  } else if (app.status === app.UPDATEREADY) {
+    try { app.swapCache(); } catch (error) {}
+    finish("Offline cache updated", "The updated host is ready.");
+  }
+})();
+</script>
+</body>
+</html>
